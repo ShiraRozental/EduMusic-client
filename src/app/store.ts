@@ -1,6 +1,7 @@
 import { configureStore, isRejectedWithValue, type Middleware } from '@reduxjs/toolkit';
 import { apiSlice } from '../api/apiSlice';
 import authReducer, { logout } from '../features/auth/authSlice';
+import songsReducer from "../features/songs/songsSlice";
 
 // מידלוור לטיפול בשגיאות גלובליות
 export const globalErrorMiddleware: Middleware = ({ dispatch }) => (next) => (action) => {
@@ -32,6 +33,7 @@ export const store = configureStore({
   reducer: {
     [apiSlice.reducerPath]: apiSlice.reducer,
     auth: authReducer,
+    songs: songsReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(apiSlice.middleware, globalErrorMiddleware),

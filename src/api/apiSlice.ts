@@ -17,7 +17,7 @@ export const apiSlice = createApi({
     },
   }), 
   
-  tagTypes: ['Song', 'Student', 'SongStatus'], 
+tagTypes: ['Song', 'Student', 'SongStatus', 'Songs', 'Tags'],
   
   endpoints: () => ({}), 
 });

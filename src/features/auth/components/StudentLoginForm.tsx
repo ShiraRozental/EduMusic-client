@@ -1,20 +1,20 @@
 import { useForm } from "react-hook-form";
-import { useAppDispatch } from "../../app/hooks";
-import { setCredentials } from "./authSlice";
+import { useAppDispatch } from "../../../app/hooks";
+import { setCredentials } from "../authSlice";
 import { useNavigate } from "react-router-dom";
 import type { FetchBaseQueryError } from "@reduxjs/toolkit/query";
-import { useLoginStudentMutation } from "./authApi";
+import { useLoginStudentMutation } from "../authApi";
 import { Music } from "lucide-react";
 
-import { Button } from "../../components/ui/button";
-import { FormInput } from "../../components/ui/FormInput";
+import { Button } from "../../../components/ui/button";
+import { FormInput } from "../../../components/ui/FormInput";
 import {
   Card,
   CardHeader,
   CardTitle,
   CardDescription,
   CardContent,
-} from "../../components/ui/card";
+} from "../../../components/ui/card";
 
 type StudentLoginDto = {
   id: string;
@@ -38,7 +38,7 @@ export function StudentLoginForm() {
     try {
       const result = await loginStudent(data).unwrap();
       dispatch(setCredentials(result));
-      navigate("/student/dashboard");
+      navigate("/songs");
     } catch (err) {
       const error = err as FetchBaseQueryError;
 

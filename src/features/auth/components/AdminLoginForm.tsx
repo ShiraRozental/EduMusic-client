@@ -1,21 +1,21 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { useAppDispatch } from "../../app/hooks";
-import { setCredentials } from "./authSlice";
+import { useAppDispatch } from "../../../app/hooks";
+import { setCredentials } from "../authSlice";
 import { useNavigate, Link } from "react-router-dom";
 import type { FetchBaseQueryError } from "@reduxjs/toolkit/query";
-import { useLoginAdminMutation } from "./authApi";
+import { useLoginAdminMutation } from "../authApi";
 import { Music, Eye, EyeOff } from "lucide-react";
 
-import { Button } from "../../components/ui/button";
-import { FormInput } from "../../components/ui/FormInput";
+import { Button } from "../../../components/ui/button";
+import { FormInput } from "../../../components/ui/FormInput";
 import {
   Card,
   CardHeader,
   CardTitle,
   CardDescription,
   CardContent,
-} from "../../components/ui/card";
+} from "../../../components/ui/card";
 
 type AdminLoginDto = {
   email: string;
@@ -41,7 +41,9 @@ export function AdminLoginForm() {
     try {
       const result = await loginAdmin(data).unwrap();
       dispatch(setCredentials(result));
-      navigate("/dashboard");
+      navigate("/admin/songs");
+
+
     } catch (err) {
       const error = err as FetchBaseQueryError;
 

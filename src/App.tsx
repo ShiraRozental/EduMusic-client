@@ -1,50 +1,49 @@
-// src/App.tsx
-import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import type { RootState } from './app/store';
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import type { RootState } from "./app/store";
+import { HomePage } from "./pages/HomePage";
+import { SongsPage } from "./pages/SongsPage";
+import { ProtectedRoute } from "./components/ProtectedRoute";
+import { StudentLoginForm } from "./features/auth/components/StudentLoginForm";
+import { AdminLoginForm } from "./features/auth/components/AdminLoginForm";
+import { AdminRegisterForm } from "./features/auth/components/AdminRegisterForm";
 
-import { AdminRegisterForm } from './features/auth/AdminRegisterForm';
-import { AdminLoginForm } from './features/auth/AdminLoginForm'; // ← הוסיפי
-
-const App = () => {
-  const isAuthenticated = useSelector((state: RootState) => state.auth.isAuthenticated);
+export default function App() {
+  const { isAuthenticated, role } = useSelector(
+    (state: RootState) => state.auth
+  );
 
   return (
     <BrowserRouter>
       <Routes>
-        {/* הרשמה */}
-        <Route
-          path="/register"
-          element={!isAuthenticated ? <AdminRegisterForm /> : <Navigate to="/dashboard" replace />}
-        />
+        {/* דף בית */}
+        <Route path="/" element={<HomePage />} />
 
-        {/* כניסה ← חדש */}
-        <Route
-          path="/login"
-          element={!isAuthenticated ? <AdminLoginForm /> : <Navigate to="/dashboard" replace />}
-        />
+        {/* דפי לוגין */}
+        <Route path="/login/student" element={<StudentLoginForm />} />
+        <Route path="/login/admin" element={<AdminLoginForm />} />
+        <Route path="/register" element={<AdminRegisterForm />} />
 
-        {/* דשבורד */}
-        <Route
-          path="/dashboard"
-          element={
-            isAuthenticated ? (
-              <div>ברוכה הבאה למערכת EduMusic!</div>
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        />
+        {/* דפים מוגנים – תלמיד */}
+        <Route element={<ProtectedRoute requiredRole="student" />}>
+          <Route path="/songs" element={<SongsPage />} />
+        </Route>
 
-        {/* ברירת מחדל */}
-        <Route
-          path="*"
-          element={<Navigate to={isAuthenticated ? "/dashboard" : "/login"} replace />}
-        />
+        {/* דפים מוגנים – מורה (בינתיים גם /songs עד שנבנה /admin) */}
+        <Route element={<ProtectedRoute requiredRole="admin" />}>
+          <Route path="/admin/songs" element={<SongsPage />} />
+        </Route>
+
+        {/* Redirect חכם מ-/login הישן */}
+        <Route path="/login" element={
+          isAuthenticated
+            ? <Navigate to={role === "admin" ? "/admin/songs" : "/songs"} replace />
+            : <Navigate to="/" replace />
+        } />
+
+        {/* כל נתיב לא מוכר */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );
-};
-
-export default App;
+}

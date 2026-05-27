@@ -22,8 +22,8 @@ export interface UserDto {
 }
 
 export interface AuthResponseDto {
-  accessToken: string;
-  refreshToken: string;
-  expiresAt: string;
-  user: UserDto;
+  token: string;        
+  user: object;
+  role: "admin" | "student";
+  fullName: string;
 }

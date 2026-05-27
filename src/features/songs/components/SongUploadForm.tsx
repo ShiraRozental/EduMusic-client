@@ -33,7 +33,7 @@ export function SongUploadForm() {
 
     try {
       const result = await uploadSong(formData).unwrap();
-      dispatch(setUploadedSongId(result.songId));
+      dispatch(setUploadedSongId(result.songID));
       setTitle("");
       setArtist("");
       setFile(null);

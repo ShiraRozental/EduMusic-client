@@ -23,7 +23,7 @@ export function SongCard({ song }: Props) {
       <CardHeader className="pb-2">
         <div className="flex items-start justify-between gap-2">
           <CardTitle className="text-base">{song.title}</CardTitle>
-          <SongStatusBadge songId={song.songId} initialStatus={song.status} />
+          <SongStatusBadge songId={song.songID} initialStatus={song.status} />
         </div>
         {song.artist && (
           <p className="text-sm text-muted-foreground">{song.artist}</p>

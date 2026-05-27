@@ -1,4 +1,5 @@
 import { apiSlice } from "../../api/apiSlice";
+import type { CategoryDto } from "../../types/category.types";
 import type {
   SongSearchResultDto,
   SongSearchParams,
@@ -47,9 +48,14 @@ export const songsApi = apiSlice.injectEndpoints({
       query: ({ songId, categoryId }) => ({
         url: `/Song/${songId}/category`,
         method: "PATCH",
-        body: { categoryId },
+        body: { newCategoryId: categoryId },
       }),
       invalidatesTags: ["Songs"],
+    }),
+
+    getAllCategories: builder.query<CategoryDto[], void>({
+      query: () => "/Category",
+      providesTags: ["Categories"],
     }),
   }),
 });
@@ -60,4 +66,5 @@ export const {
   useGetAllTagsQuery,
   useUploadSongMutation,
   useUpdateSongCategoryMutation,
+  useGetAllCategoriesQuery,
 } = songsApi;

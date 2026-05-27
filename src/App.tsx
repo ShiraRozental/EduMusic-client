@@ -7,10 +7,12 @@ import { ProtectedRoute } from "./components/ProtectedRoute";
 import { StudentLoginForm } from "./features/auth/components/StudentLoginForm";
 import { AdminLoginForm } from "./features/auth/components/AdminLoginForm";
 import { AdminRegisterForm } from "./features/auth/components/AdminRegisterForm";
+import { AdminLayout } from "./components/AdminLayout";
+import { AdminSongsPage } from "./pages/AdminSongsPage";
 
 export default function App() {
   const { isAuthenticated, role } = useSelector(
-    (state: RootState) => state.auth
+    (state: RootState) => state.auth,
   );
 
   return (
@@ -31,15 +33,31 @@ export default function App() {
 
         {/* דפים מוגנים – מורה (בינתיים גם /songs עד שנבנה /admin) */}
         <Route element={<ProtectedRoute requiredRole="admin" />}>
-          <Route path="/admin/songs" element={<SongsPage />} />
+          <Route element={<AdminLayout />}>
+            <Route path="/admin/songs" element={<AdminSongsPage />} />
+            <Route
+              path="/admin/students"
+              element={
+                <div className="p-8 text-white">ניהול תלמידים – בקרוב</div>
+              }
+            />
+          </Route>
         </Route>
 
         {/* Redirect חכם מ-/login הישן */}
-        <Route path="/login" element={
-          isAuthenticated
-            ? <Navigate to={role === "admin" ? "/admin/songs" : "/songs"} replace />
-            : <Navigate to="/" replace />
-        } />
+        <Route
+          path="/login"
+          element={
+            isAuthenticated ? (
+              <Navigate
+                to={role === "admin" ? "/admin/songs" : "/songs"}
+                replace
+              />
+            ) : (
+              <Navigate to="/" replace />
+            )
+          }
+        />
 
         {/* כל נתיב לא מוכר */}
         <Route path="*" element={<Navigate to="/" replace />} />

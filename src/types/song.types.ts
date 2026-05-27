@@ -6,13 +6,14 @@ export interface TagDto {
 }
 
 export interface SongSearchResultDto {
-  songId: number;       
+  songID: number;        
   title: string;
   artist: string | null;
-  duration: number;     
+  duration: number;
+  categoryID: number | null;
   categoryName: string | null;
-  status: SongStatus;    
-  filePath: string;      
+  status: SongStatus;
+  filePath: string;
   uploadDate: string;
 }
 

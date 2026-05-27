@@ -45,7 +45,7 @@ export function SongList() {
       className={`flex flex-col gap-3 ${isFetching ? "opacity-60 transition-opacity" : ""}`}
     >
       {songs.map((song) => (
-        <SongCard key={song.songId} song={song} />
+        <SongCard key={song.songID} song={song} />
       ))}
     </div>
   );

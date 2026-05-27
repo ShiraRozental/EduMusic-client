@@ -1,7 +1,7 @@
 // src/types/auth.types.ts
 
 export interface StudentLoginDto {
-  id: string; 
+  id: string;
 }
 
 export interface AdminLoginDto {
@@ -17,12 +17,15 @@ export interface AdminRegisterDto {
 }
 
 export interface UserDto {
+  userID: number;
   id: string;
+  fullName: string;
+  myTeacherID: number;
   role: "admin" | "student";
 }
 
 export interface AuthResponseDto {
-  token: string;        
+  token: string;
   user: object;
   role: "admin" | "student";
   fullName: string;

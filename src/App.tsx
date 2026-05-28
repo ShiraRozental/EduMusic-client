@@ -2,12 +2,13 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import type { RootState } from "./app/store";
 import { HomePage } from "./pages/HomePage";
-import { SongsPage } from "./pages/SongsPage";
+import { StudentSongsPage } from "./pages/StudentSongsPage";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { StudentLoginForm } from "./features/auth/components/StudentLoginForm";
 import { AdminLoginForm } from "./features/auth/components/AdminLoginForm";
 import { AdminRegisterForm } from "./features/auth/components/AdminRegisterForm";
 import { AdminLayout } from "./components/AdminLayout";
+import { StudentLayout } from "./components/StudentLayout";
 import { AdminSongsPage } from "./pages/AdminSongsPage";
 import { AdminStudentsPage } from "./pages/AdminStudentsPage";
 
@@ -29,7 +30,10 @@ export default function App() {
 
         {/* דפים מוגנים – תלמיד */}
         <Route element={<ProtectedRoute requiredRole="student" />}>
-          <Route path="/songs" element={<SongsPage />} />
+          <Route element={<StudentLayout />}>
+            <Route path="/songs" element={<StudentSongsPage />} />
+            <Route path="/songs/search" element={<StudentSongsPage />} />
+          </Route>
         </Route>
 
         {/* דפים מוגנים – מורה (בינתיים גם /songs עד שנבנה /admin) */}

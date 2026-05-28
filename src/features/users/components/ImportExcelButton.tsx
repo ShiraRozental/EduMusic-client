@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { useImportExcelMutation } from "../usersApi";
 import { Button } from "@/components/ui/button";
 import { Loader2, Upload } from "lucide-react";
+import { toast } from "sonner";
 
 export function ImportExcelButton() {
   const [importExcel, { isLoading }] = useImportExcelMutation();
@@ -16,12 +17,12 @@ export function ImportExcelButton() {
 
     try {
       await importExcel(formData).unwrap();
+      toast.success("הקובץ יובא בהצלחה!");
     } catch (err) {
       const error = err as { data?: { message?: string } };
-      alert(error?.data?.message ?? "שגיאה בייבוא קובץ");
+      toast.error(error?.data?.message ?? "שגיאה בייבוא קובץ");
     }
 
-    // איפוס ה-input כדי שאפשר לטעון אותו קובץ שוב
     if (inputRef.current) inputRef.current.value = "";
   };
 

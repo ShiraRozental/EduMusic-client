@@ -35,15 +35,22 @@ const authSlice = createSlice({
   reducers: {
     setCredentials(state, action: PayloadAction<AuthResponseDto>) {
       const rawRole = action.payload.role.toLowerCase();
-      const role = (rawRole === "user" ? "student" : rawRole) as "admin" | "student";
-      state.accessToken = action.payload.token; // ולא .accessToken
-      state.userId = null; // אין id בתשובה
-      state.user = action.payload.user as UserDto;
+      const role = (rawRole === "user" ? "student" : rawRole) as
+        | "admin"
+        | "student";
+
+      state.role = role;
+      state.accessToken = action.payload.token;
       state.isAuthenticated = true;
+
+      state.user = {
+        ...(action.payload.user as UserDto),
+        fullName: action.payload.fullName,
+      };
 
       localStorage.setItem("accessToken", action.payload.token);
       localStorage.setItem("role", role);
-      localStorage.setItem("user", JSON.stringify(action.payload.user));
+      localStorage.setItem("user", JSON.stringify(state.user));
     },
     logout(state) {
       // clear the state and localStorage on logout

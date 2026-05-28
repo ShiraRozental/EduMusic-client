@@ -21,12 +21,18 @@ export interface UserDto {
   id: string;
   fullName: string;
   myTeacherID: number;
-  role: "admin" | "student";
+}
+
+export interface AdminDto {
+  adminID: number;
+  email: string;
+  fullName: string;
+  imageUrl?: string;
 }
 
 export interface AuthResponseDto {
   token: string;
-  user: object;
-  role: "admin" | "student";
+  user: UserDto | AdminDto; 
+  role: string;
   fullName: string;
 }

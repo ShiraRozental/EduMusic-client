@@ -1,8 +1,10 @@
 import { useEffect } from "react";
 import { useGetSongStatusQuery } from "../songsApi";
+import { useDispatch } from "react-redux";
 import type { SongStatus } from "../../../types/song.types";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { apiSlice } from "../../../api/apiSlice";
 
 interface Props {
   songId: number;
@@ -39,6 +41,7 @@ const statusConfig: Record<SongStatus, { label: string; className: string; pulse
 const DONE: SongStatus[] = ["Ready", "Failed"];
 
 export function SongStatusBadge({ songId, initialStatus, onReady }: Props) {
+  const dispatch = useDispatch();
   const isDone = DONE.includes(initialStatus);
 
   const { data } = useGetSongStatusQuery(songId, {
@@ -50,8 +53,10 @@ export function SongStatusBadge({ songId, initialStatus, onReady }: Props) {
   const { label, className, pulse } = statusConfig[status];
 
   useEffect(() => {
-    if (status === "Ready" && onReady) {
-      onReady(data?.categoryName ?? null);
+    if (status === "Ready") {
+      // מרענן את רשימת השירים → השיר עובר לקטגוריה שלו אוטומטית
+      dispatch(apiSlice.util.invalidateTags(["Songs"]));
+      onReady?.(data?.categoryName ?? null);
     }
   }, [status]);
 

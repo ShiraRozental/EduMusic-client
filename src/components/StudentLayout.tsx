@@ -1,8 +1,8 @@
 import { useDispatch, useSelector } from "react-redux";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Outlet, useNavigate } from "react-router-dom";
 import { logout } from "../features/auth/authSlice";
 import type { RootState } from "../app/store";
-import { Music, LogOut, Search } from "lucide-react";
+import { Music, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function StudentLayout() {
@@ -16,68 +16,37 @@ export function StudentLayout() {
   };
 
   return (
-    <div className="flex min-h-screen bg-slate-950" dir="rtl">
-      {/* Sidebar */}
-      <aside className="w-56 bg-slate-900 border-l border-slate-800 flex flex-col">
-        {/* לוגו */}
-        <div className="flex items-center gap-2 px-4 py-5 border-b border-slate-800">
-          <div className="bg-indigo-500/10 p-1.5 rounded-lg">
-            <Music className="w-4 h-4 text-indigo-400" />
+    <div
+      className="min-h-screen bg-gradient-to-br from-[#1e0a3c] via-[#1a1040] to-[#0d1b4b]"
+      dir="rtl"
+    >
+      {/* Top Navbar */}
+      <header className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-white/5 backdrop-blur-sm">
+        <div className="flex items-center gap-2">
+          <div className="bg-purple-500/20 p-2 rounded-xl">
+            <Music className="w-5 h-5 text-purple-300" />
           </div>
-          <span className="text-white font-black text-sm">EduMusic</span>
+          <span className="text-white font-black text-lg">EduMusic</span>
         </div>
 
-        {/* ניווט */}
-        <nav className="flex flex-col gap-1 p-3 flex-1">
-          <NavLink
-            to="/songs"
-            className={({ isActive }) =>
-              `flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
-                isActive
-                  ? "bg-indigo-600 text-white font-medium"
-                  : "text-slate-400 hover:bg-slate-800 hover:text-white"
-              }`
-            }
-          >
-            <Music className="w-4 h-4" />
-            ספריית שירים
-          </NavLink>
-
-          <NavLink
-            to="/songs/search"
-            className={({ isActive }) =>
-              `flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
-                isActive
-                  ? "bg-indigo-600 text-white font-medium"
-                  : "text-slate-400 hover:bg-slate-800 hover:text-white"
-              }`
-            }
-          >
-            <Search className="w-4 h-4" />
-            חיפוש שירים
-          </NavLink>
-        </nav>
-
-        {/* פרופיל + יציאה */}
-        <div className="p-3 border-t border-slate-800">
+        <div className="flex items-center gap-3">
           {user && (
-            <p className="text-xs text-slate-500 px-3 mb-2 truncate">
-              {user.fullName ?? "תלמיד"}
-            </p>
+            <span className="text-purple-200 text-sm font-medium hidden sm:block">
+              שלום, {user.fullName ?? "תלמיד"} 👋
+            </span>
           )}
           <Button
             variant="ghost"
             onClick={handleLogout}
-            className="w-full justify-start gap-2 text-slate-400 hover:text-white hover:bg-slate-800 text-sm"
+            className="text-purple-300 hover:text-white hover:bg-white/10 gap-2"
           >
             <LogOut className="w-4 h-4" />
             יציאה
           </Button>
         </div>
-      </aside>
+      </header>
 
-      {/* תוכן ראשי */}
-      <main className="flex-1 overflow-auto">
+      <main>
         <Outlet />
       </main>
     </div>

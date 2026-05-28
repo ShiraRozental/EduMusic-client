@@ -76,6 +76,15 @@ export const songsApi = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ["Songs"],
     }),
+
+    uploadMultipleSongs: builder.mutation<SongSearchResultDto[], FormData>({
+      query: (formData) => ({
+        url: "/Song/upload-multiple",
+        method: "POST",
+        body: formData,
+      }),
+      invalidatesTags: ["Songs"],
+    }),
   }),
 });
 
@@ -86,5 +95,6 @@ export const {
   useUploadSongMutation,
   useUpdateSongCategoryMutation,
   useGetAllCategoriesQuery,
-  useDeleteSongMutation
+  useDeleteSongMutation,
+  useUploadMultipleSongsMutation,
 } = songsApi;

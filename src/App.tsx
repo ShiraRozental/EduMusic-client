@@ -3,6 +3,7 @@ import { useSelector } from "react-redux";
 import type { RootState } from "./app/store";
 import { HomePage } from "./pages/HomePage";
 import { StudentSongsPage } from "./pages/StudentSongsPage";
+import { StudentCategoryPage } from "./pages/StudentCategoryPage";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { StudentLoginForm } from "./features/auth/components/StudentLoginForm";
 import { AdminLoginForm } from "./features/auth/components/AdminLoginForm";
@@ -32,11 +33,14 @@ export default function App() {
         <Route element={<ProtectedRoute requiredRole="student" />}>
           <Route element={<StudentLayout />}>
             <Route path="/songs" element={<StudentSongsPage />} />
-            <Route path="/songs/search" element={<StudentSongsPage />} />
+            <Route
+              path="/songs/category/:categoryId"
+              element={<StudentCategoryPage />}
+            />
           </Route>
         </Route>
 
-        {/* דפים מוגנים – מורה (בינתיים גם /songs עד שנבנה /admin) */}
+        {/* דפים מוגנים – מורה */}
         <Route element={<ProtectedRoute requiredRole="admin" />}>
           <Route element={<AdminLayout />}>
             <Route path="/admin/songs" element={<AdminSongsPage />} />
@@ -44,7 +48,7 @@ export default function App() {
           </Route>
         </Route>
 
-        {/* Redirect חכם מ-/login הישן */}
+        {/* Redirect חכם */}
         <Route
           path="/login"
           element={

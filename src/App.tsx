@@ -9,6 +9,7 @@ import { AdminLoginForm } from "./features/auth/components/AdminLoginForm";
 import { AdminRegisterForm } from "./features/auth/components/AdminRegisterForm";
 import { AdminLayout } from "./components/AdminLayout";
 import { AdminSongsPage } from "./pages/AdminSongsPage";
+import { AdminStudentsPage } from "./pages/AdminStudentsPage";
 
 export default function App() {
   const { isAuthenticated, role } = useSelector(
@@ -35,12 +36,7 @@ export default function App() {
         <Route element={<ProtectedRoute requiredRole="admin" />}>
           <Route element={<AdminLayout />}>
             <Route path="/admin/songs" element={<AdminSongsPage />} />
-            <Route
-              path="/admin/students"
-              element={
-                <div className="p-8 text-white">ניהול תלמידים – בקרוב</div>
-              }
-            />
+            <Route path="/admin/students" element={<AdminStudentsPage />} />
           </Route>
         </Route>
 

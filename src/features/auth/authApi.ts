@@ -16,7 +16,7 @@ export const authApi = apiSlice.injectEndpoints({
     // 2. login student
     loginStudent: builder.mutation<AuthResponseDto, StudentLoginDto>({ 
       query: (credentials) => ({
-        url: '/auth/login-student', 
+        url: '/auth/login-user', 
         method: 'POST',
         body: credentials,
       }),

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useGetSongStatusQuery } from "../songsApi";
 import type { SongStatus } from "../../../types/song.types";
 import { Badge } from "@/components/ui/badge";
@@ -6,34 +7,38 @@ import { cn } from "@/lib/utils";
 interface Props {
   songId: number;
   initialStatus: SongStatus;
+  onReady?: (categoryName: string | null) => void;
 }
 
-const statusConfig: Record<SongStatus, { label: string; className: string }> = {
+const statusConfig: Record<SongStatus, { label: string; className: string; pulse?: boolean }> = {
   Pending: {
     label: "ממתין",
-    className: "bg-gray-100 text-gray-600 hover:bg-gray-100",
+    className: "bg-slate-700 text-slate-300 hover:bg-slate-700",
+    pulse: true,
   },
   ExtractingLyrics: {
-    label: "מחלץ מילים",
-    className: "bg-blue-100 text-blue-700 hover:bg-blue-100",
+    label: "מחלץ מילים...",
+    className: "bg-blue-500/20 text-blue-400 hover:bg-blue-500/20",
+    pulse: true,
   },
   Classifying: {
     label: "מסווג...",
-    className: "bg-amber-100 text-amber-700 hover:bg-amber-100",
+    className: "bg-amber-500/20 text-amber-400 hover:bg-amber-500/20",
+    pulse: true,
   },
   Ready: {
     label: "מוכן ✓",
-    className: "bg-green-100 text-green-700 hover:bg-green-100",
+    className: "bg-green-500/20 text-green-400 hover:bg-green-500/20",
   },
   Failed: {
-    label: "נכשל",
-    className: "bg-red-100 text-red-700 hover:bg-red-100",
+    label: "נכשל ✕",
+    className: "bg-red-500/20 text-red-400 hover:bg-red-500/20",
   },
 };
 
 const DONE: SongStatus[] = ["Ready", "Failed"];
 
-export function SongStatusBadge({ songId, initialStatus }: Props) {
+export function SongStatusBadge({ songId, initialStatus, onReady }: Props) {
   const isDone = DONE.includes(initialStatus);
 
   const { data } = useGetSongStatusQuery(songId, {
@@ -42,7 +47,17 @@ export function SongStatusBadge({ songId, initialStatus }: Props) {
   });
 
   const status: SongStatus = data?.status ?? initialStatus;
-  const { label, className } = statusConfig[status];
+  const { label, className, pulse } = statusConfig[status];
 
-  return <Badge className={cn("font-medium", className)}>{label}</Badge>;
+  useEffect(() => {
+    if (status === "Ready" && onReady) {
+      onReady(data?.categoryName ?? null);
+    }
+  }, [status]);
+
+  return (
+    <Badge className={cn("font-medium", className, pulse && "animate-pulse")}>
+      {label}
+    </Badge>
+  );
 }

@@ -4,7 +4,6 @@ import type {
   SongSearchResultDto,
   SongSearchParams,
   TagDto,
-  SongStatus,
 } from "../../types/song.types";
 
 export const songsApi = apiSlice.injectEndpoints({
@@ -19,9 +18,19 @@ export const songsApi = apiSlice.injectEndpoints({
     }),
 
     // GET /Song/{songId}/status
-    getSongStatus: builder.query<{ status: SongStatus }, number>({
+    getSongStatus: builder.query<SongSearchResultDto, number>({
       query: (songId) => `/Song/${songId}/status`,
       providesTags: ["SongStatus"],
+      async onQueryStarted(_, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          if (data.status === "Ready" || data.status === "Failed") {
+            dispatch(apiSlice.util.invalidateTags(["Songs"]));
+          }
+        } catch {
+          // ignore
+        }
+      },
     }),
 
     // GET /Song/tags
@@ -53,9 +62,19 @@ export const songsApi = apiSlice.injectEndpoints({
       invalidatesTags: ["Songs"],
     }),
 
+    // GET /Category
     getAllCategories: builder.query<CategoryDto[], void>({
       query: () => "/Category",
       providesTags: ["Categories"],
+    }),
+
+    // DELETE /Song/{songId}
+    deleteSong: builder.mutation<void, number>({
+      query: (songId) => ({
+        url: `/Song/${songId}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Songs"],
     }),
   }),
 });
@@ -67,4 +86,5 @@ export const {
   useUploadSongMutation,
   useUpdateSongCategoryMutation,
   useGetAllCategoriesQuery,
+  useDeleteSongMutation
 } = songsApi;

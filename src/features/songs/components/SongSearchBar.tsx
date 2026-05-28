@@ -6,6 +6,7 @@ import type { RootState } from "../../../app/store";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Search, X } from "lucide-react";
 import {
   Command,
   CommandEmpty,
@@ -28,9 +29,7 @@ export function SongSearchBar() {
   const [artist, setArtist] = useState(currentFilters.artist ?? "");
   const [tagOpen, setTagOpen] = useState(false);
   const [tagSearch, setTagSearch] = useState("");
-  const [selectedTagId, setSelectedTagId] = useState<number | undefined>(
-    currentFilters.tagId,
-  );
+  const [selectedTagId, setSelectedTagId] = useState<number | undefined>(currentFilters.tagId);
   const [selectedTagName, setSelectedTagName] = useState<string>("");
 
   const { data: allTags = [] } = useGetAllTagsQuery();
@@ -38,54 +37,92 @@ export function SongSearchBar() {
   const filteredTags = useMemo(() => {
     if (!tagSearch) return allTags;
     return allTags.filter((t) =>
-      t.tagName.toLowerCase().includes(tagSearch.toLowerCase()),
+      t.tagName.toLowerCase().includes(tagSearch.toLowerCase())
     );
   }, [allTags, tagSearch]);
 
-  const handleSearch = () => {
-    dispatch(
-      setFilters({
-        ...(title && { title }),
-        ...(artist && { artist }),
-        ...(selectedTagId && { tagId: selectedTagId }),
-      }),
-    );
+  // חיפוש מיידי בכל שינוי
+  const handleTitleChange = (value: string) => {
+    setTitle(value);
+    dispatch(setFilters({
+      ...(value && { title: value }),
+      ...(artist && { artist }),
+      ...(selectedTagId && { tagId: selectedTagId }),
+    }));
+  };
+
+  const handleArtistChange = (value: string) => {
+    setArtist(value);
+    dispatch(setFilters({
+      ...(title && { title }),
+      ...(value && { artist: value }),
+      ...(selectedTagId && { tagId: selectedTagId }),
+    }));
+  };
+
+  const handleTagSelect = (tagId: number, tagName: string) => {
+    setSelectedTagId(tagId);
+    setSelectedTagName(tagName);
+    setTagOpen(false);
+    setTagSearch("");
+    dispatch(setFilters({
+      ...(title && { title }),
+      ...(artist && { artist }),
+      tagId,
+    }));
   };
 
   const handleClearTag = () => {
     setSelectedTagId(undefined);
     setSelectedTagName("");
+    dispatch(setFilters({
+      ...(title && { title }),
+      ...(artist && { artist }),
+    }));
   };
 
   const handleReset = () => {
     setTitle("");
     setArtist("");
-    handleClearTag();
+    setSelectedTagId(undefined);
+    setSelectedTagName("");
     dispatch(setFilters({}));
   };
 
+  const hasFilters = title || artist || selectedTagId;
+
   return (
-    <div className="flex flex-col gap-3 p-4 border rounded-lg bg-card">
+    <div className="flex flex-col gap-3 p-4 rounded-xl border border-slate-700 bg-slate-900">
+      {/* שורת חיפוש */}
       <div className="flex gap-2">
-        <Input
-          placeholder="חיפוש לפי שם שיר..."
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-        />
-        <Input
-          placeholder="חיפוש לפי אמן..."
-          value={artist}
-          onChange={(e) => setArtist(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-        />
+        <div className="relative flex-1">
+          <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Input
+            placeholder="חיפוש לפי שם שיר..."
+            value={title}
+            onChange={(e) => handleTitleChange(e.target.value)}
+            className="pr-9 bg-slate-800 border-slate-700 text-white placeholder:text-slate-500"
+          />
+        </div>
+        <div className="relative flex-1">
+          <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Input
+            placeholder="חיפוש לפי אמן..."
+            value={artist}
+            onChange={(e) => handleArtistChange(e.target.value)}
+            className="pr-9 bg-slate-800 border-slate-700 text-white placeholder:text-slate-500"
+          />
+        </div>
       </div>
 
+      {/* שורת תגיות */}
       <div className="flex items-center gap-2 flex-wrap">
-        {/* Autocomplete תגיות */}
         <Popover open={tagOpen} onOpenChange={setTagOpen}>
           <PopoverTrigger asChild>
-            <Button variant="outline" className="text-sm">
+            <Button
+              variant="outline"
+              className="text-sm border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white"
+            >
               {selectedTagName ? `תגית: ${selectedTagName}` : "סינון לפי תגית"}
             </Button>
           </PopoverTrigger>
@@ -102,12 +139,7 @@ export function SongSearchBar() {
                   {filteredTags.map((tag) => (
                     <CommandItem
                       key={tag.tagId}
-                      onSelect={() => {
-                        setSelectedTagId(tag.tagId);
-                        setSelectedTagName(tag.tagName);
-                        setTagOpen(false);
-                        setTagSearch("");
-                      }}
+                      onSelect={() => handleTagSelect(tag.tagId, tag.tagName)}
                     >
                       {tag.tagName}
                     </CommandItem>
@@ -118,21 +150,28 @@ export function SongSearchBar() {
           </PopoverContent>
         </Popover>
 
-        {/* תגית נבחרת */}
         {selectedTagName && (
           <Badge
             variant="secondary"
-            className="cursor-pointer"
+            className="cursor-pointer bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30"
             onClick={handleClearTag}
           >
-            {selectedTagName} ✕
+            {selectedTagName}
+            <X className="w-3 h-3 mr-1" />
           </Badge>
         )}
 
-        <Button onClick={handleSearch}>חפש</Button>
-        <Button variant="ghost" onClick={handleReset}>
-          נקה
-        </Button>
+        {hasFilters && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleReset}
+            className="text-slate-400 hover:text-white hover:bg-slate-700 gap-1"
+          >
+            <X className="w-3.5 h-3.5" />
+            נקה הכל
+          </Button>
+        )}
       </div>
     </div>
   );

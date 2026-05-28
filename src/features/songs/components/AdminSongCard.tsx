@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useUpdateSongCategoryMutation } from "../songsApi";
+import { useUpdateSongCategoryMutation, useDeleteSongMutation } from "../songsApi";
 import type { CategoryDto } from "../../../types/category.types";
 import type { SongSearchResultDto } from "../../../types/song.types";
 import {
@@ -10,7 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Music, Loader2, Pencil, X, Play, Pause } from "lucide-react";
+import { Music, Loader2, Pencil, X, Play, Pause, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { AudioPlayer } from "@/components/AudioPlayer";
 
@@ -20,8 +20,11 @@ interface AdminSongCardProps {
 }
 
 export function AdminSongCard({ song, allCategories }: AdminSongCardProps) {
-  const [updateCategory, { isLoading }] = useUpdateSongCategoryMutation();
+  const [updateCategory, { isLoading: isUpdating }] = useUpdateSongCategoryMutation();
+  const [deleteSong, { isLoading: isDeleting }] = useDeleteSongMutation();
+
   const [isEditing, setIsEditing] = useState(false);
+  const [isConfirming, setIsConfirming] = useState(false);
   const [showPlayer, setShowPlayer] = useState(false);
   const [selectedValue, setSelectedValue] = useState(
     song.categoryID?.toString() ?? ""
@@ -44,6 +47,18 @@ export function AdminSongCard({ song, allCategories }: AdminSongCardProps) {
     setIsEditing(false);
   };
 
+  const handleDelete = async () => {
+    try {
+      await deleteSong(song.songID).unwrap();
+      toast.success(`"${song.title}" נמחק בהצלחה`);
+    } catch {
+      toast.error("שגיאה במחיקת השיר");
+    }
+    setIsConfirming(false);
+  };
+
+  const isLoading = isUpdating || isDeleting;
+
   return (
     <>
       <div className="flex items-center justify-between px-4 py-3 rounded-lg bg-slate-800/50 hover:bg-slate-800 transition-colors">
@@ -62,17 +77,7 @@ export function AdminSongCard({ song, allCategories }: AdminSongCardProps) {
 
         {/* צד ימין */}
         <div className="flex items-center gap-2 shrink-0 mr-4">
-          {/* כפתור השמעה */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10"
-            onClick={() => setShowPlayer((p) => !p)}
-          >
-            {showPlayer ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-          </Button>
 
-          {/* עריכת קטגוריה */}
           {isLoading ? (
             <Loader2 className="w-4 h-4 animate-spin text-slate-400" />
           ) : isEditing ? (
@@ -98,15 +103,67 @@ export function AdminSongCard({ song, allCategories }: AdminSongCardProps) {
                 <X className="w-3.5 h-3.5" />
               </Button>
             </>
+          ) : isConfirming ? (
+            /* ── Inline Confirmation ── */
+            <div className="flex items-center gap-1.5 animate-in fade-in slide-in-from-right-2 duration-150">
+              <span className="text-xs text-slate-400 ml-1">למחוק?</span>
+
+              {/* כפתור מחק */}
+              <button
+                onClick={handleDelete}
+                className="h-7 px-2.5 rounded-md text-xs font-medium
+                           border border-red-500/50 text-red-400
+                           hover:bg-red-500/10 hover:border-red-400
+                           transition-all duration-150"
+              >
+                מחק
+              </button>
+
+              {/* כפתור ביטול */}
+              <button
+                onClick={() => setIsConfirming(false)}
+                className="h-7 px-2.5 rounded-md text-xs font-medium
+                           text-slate-500 hover:text-slate-300
+                           hover:bg-slate-700/50
+                           transition-all duration-150"
+              >
+                ביטול
+              </button>
+            </div>
           ) : (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8 text-slate-400 hover:text-indigo-400"
-              onClick={() => setIsEditing(true)}
-            >
-              <Pencil className="w-3.5 h-3.5" />
-            </Button>
+            <>
+              {/* כפתור השמעה */}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 text-indigo-400 hover:text-indigo-300 hover:bg-indigo-500/10"
+                onClick={() => setShowPlayer((p) => !p)}
+              >
+                {showPlayer
+                  ? <Pause className="w-3.5 h-3.5" />
+                  : <Play className="w-3.5 h-3.5" />}
+              </Button>
+
+              {/* עיפרון */}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 text-slate-400 hover:text-indigo-400"
+                onClick={() => setIsEditing(true)}
+              >
+                <Pencil className="w-3.5 h-3.5" />
+              </Button>
+
+              {/* פח */}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 text-slate-400 hover:text-red-400 hover:bg-red-500/10"
+                onClick={() => setIsConfirming(true)}
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </Button>
+            </>
           )}
         </div>
       </div>

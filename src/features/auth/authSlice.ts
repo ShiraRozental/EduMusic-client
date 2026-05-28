@@ -34,8 +34,8 @@ const authSlice = createSlice({
   initialState,
   reducers: {
     setCredentials(state, action: PayloadAction<AuthResponseDto>) {
-      const role = action.payload.role.toLowerCase() as "admin" | "student";
-      state.role = role;
+      const rawRole = action.payload.role.toLowerCase();
+      const role = (rawRole === "user" ? "student" : rawRole) as "admin" | "student";
       state.accessToken = action.payload.token; // ולא .accessToken
       state.userId = null; // אין id בתשובה
       state.user = action.payload.user as UserDto;
